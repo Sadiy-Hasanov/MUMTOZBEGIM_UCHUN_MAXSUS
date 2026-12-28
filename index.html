@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MUMTOZBEGIM · 09.11.2010</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond, Inter, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@200;300;400;500&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        /* Dynamic Theme Palettes */
+        :root {
+            --bg: #070709;
+            --surface: rgba(14, 14, 18, 0.72);
+            --surface-solid: #0d0d11;
+            --accent: #D4AF6A;
+            --accent-rgb: 212, 175, 106;
+            --accent-soft: #F0DFB8;
+            --text: #F4F1EA;
+            --muted: #8E8B84;
+            --hairline: rgba(255, 255, 255, 0.08);
+            --glow: rgba(212, 175, 106, 0.16);
+        }
+
+        body[data-theme="emerald"] {
+            --bg: #050a08;
+            --surface: rgba(9, 19, 15, 0.74);
+            --surface-solid: #09130f;
+            --accent: #6BBF9B;
+            --accent-rgb: 107, 191, 155;
+            --accent-soft: #CBEAD9;
+            --text: #EFF5F2;
+            --muted: #7F968C;
+            --hairline: rgba(203, 234, 217, 0.1);
+            --glow: rgba(107, 191, 155, 0.16);
+        }
+
+        body[data-theme="pearl"] {
+            --bg: #07090e;
+            --surface: rgba(13, 17, 26, 0.74);
+            --surface-solid: #0d111a;
+            --accent: #C7D4EC;
+            --accent-rgb: 199, 212, 236;
+            --accent-soft: #EEF2FA;
+            --text: #F5F7FB;
+            --muted: #8993A6;
+            --hairline: rgba(238, 242, 250, 0.1);
+            --glow: rgba(199, 212, 236, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.8s cubic-bezier(0.22, 1, 0.36, 1), color 0.8s ease;
+        }
+
+        /* Editorial Serif & Mono Helpers */
+        .font-display {
+            font-family: 'Cormorant Garamond', serif;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Custom Cursor (Desktop Only) */
+        @media (pointer: fine) {
+            body { cursor: none; }
+            a, button, [role="button"], .interactive { cursor: none; }
+            #cursor-dot, #cursor-ring {
+                position: fixed;
+                top: 0; left: 0;
+                pointer-events: none;
+                z-index: 9999;
+                border-radius: 9999px;
+                transform: translate(-50%, -50%);
+                transition: width 0.28s ease, height 0.28s ease, background-color 0.28s ease, border-color 0.28s ease, opacity 0.3s ease;
+            }
+            #cursor-dot {
+                width: 5px;
+                height: 5px;
+                background-color: var(--accent);
+            }
+            #cursor-ring {
+                width: 34px;
+                height: 34px;
+                border: 1px solid rgba(var(--accent-rgb), 0.45);
+            }
+            body.cursor-hover #cursor-ring {
+                width: 58px;
+                height: 58px;
+                border-color: var(--accent);
+                background-color: rgba(var(--accent-rgb), 0.08);
+            }
+            body.cursor-hover #cursor-dot {
+                opacity: 0;
+            }
+        }
+        @media (pointer: coarse) {
+            #cursor-dot, #cursor-ring { display: none; }
+        }
+
+        /* Canvas Background */
+        #constellation-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Subtle Grain Texture Overlay */
+        .grain-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.035;
+            background-image: radial-gradient(rgba(255,255,255,0.6) 0.5px, transparent 0.5px);
+            background-size: 3px 3px;
+        }
+
+        /* Preloader */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background-color: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.9s cubic-bezier(0.76, 0, 0.24, 1), visibility 0.9s ease;
+        }
+        #preloader.hidden-loader {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* Glass Surfaces */
+        .glass-panel {
+            background: var(--surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--hairline);
+            transition: border-color 0.4s ease, background-color 0.6s ease, box-shadow 0.4s ease;
+        }
+
+        /* Bento Spotlight Card */
+        .spotlight-card {
+            position: relative;
+            overflow: hidden;
+            background: var(--surface);
+            border: 1px solid var(--hairline);
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s ease;
+        }
+        .spotlight-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s ease;
+            background: radial-gradient(
+                420px circle at var(--mx, 50%) var(--my, 50%),
+                rgba(var(--accent-rgb), 0.14),
+                transparent 60%
+            );
+        }
+        .spotlight-card:hover {
+            border-color: rgba(var(--accent-rgb), 0.35);
+            transform: translateY(-3px);
+        }
+        .spotlight-card:hover::before {
+            opacity: 1;
+        }
+
+        /* Editorial Text Gradient */
+        .text-champagne {
+            background: linear-gradient(135deg, var(--text) 10%, var(--accent-soft) 52%, var(--accent) 95%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Scroll Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.in-view {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Active Nav Link */
+        .nav-link {
+            color: var(--muted);
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: var(--text);
+        }
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            border-radius: 9999px;
+            background: var(--accent);
+        }
+
+        /* Subtle Ambient Light Pulse */
+        @keyframes pulseRing {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.35); }
+            50% { box-shadow: 0 0 0 14px rgba(var(--accent-rgb), 0); }
+        }
+        .wax-seal-btn {
+            animation: pulseRing 3.4s infinite;
+        }
+
+        /* Letter Modal & Bento Drawer */
+        .overlay-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .overlay-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .overlay-backdrop .modal-surface {
+            transform: translateY(26px) scale(0.97);
+            opacity: 0;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+        }
+        .overlay-backdrop.open .modal-surface {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb), 0.25); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(var(--accent-rgb), 0.5); }
+    </style>
+</head>
+<body data-theme="gold" class="antialiased selection:bg-amber-200/20 selection:text-white">
+
+    <!-- Custom Magnetic Cursor -->
+    <div id="cursor-dot"></div>
+    <div id="cursor-ring"></div>
+
+    <!-- Interactive Constellation Canvas -->
+    <canvas id="constellation-canvas"></canvas>
+    <div class="grain-overlay"></div>
+
+    <!-- PRELOADER -->
+    <div id="preloader">
+        <div class="text-center px-6 w-full max-w-sm">
+            <p class="font-mono-tech text-[11px] tracking-[0.35em] uppercase mb-5" style="color: var(--accent);">
+                Mumtozbegim &middot; 09.11.2010
+            </p>
+            <div class="w-full h-[1px] bg-white/10 relative overflow-hidden rounded-full">
+                <div id="preloader-bar" class="absolute left-0 top-0 bottom-0 w-0 transition-all duration-100" style="background: var(--accent);"></div>
+            </div>
+            <div class="flex justify-between items-center mt-3 font-mono-tech text-[11px]" style="color: var(--muted);">
+                <span>Raqamli ko‘rgazma</span>
+                <span id="preloader-percent">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING GLASS PILL NAVIGATION -->
+    <header class="fixed top-5 left-0 right-0 z-40 px-4 flex justify-center pointer-events-none">
+        <nav class="pointer-events-auto glass-panel rounded-full px-4 sm:px-6 py-2.5 flex items-center gap-4 sm:gap-7 shadow-2xl">
+            <a href="#bosh" class="font-mono-tech text-[11px] tracking-[0.2em] uppercase pr-2 sm:pr-4 border-r border-white/10" style="color: var(--accent);">
+                M.
+            </a>
+            <a href="#bosh" class="nav-link active relative text-[11px] sm:text-xs tracking-[0.12em] uppercase">Bosh sahifa</a>
+            <a href="#vaqt" class="nav-link relative text-[11px] sm:text-xs tracking-[0.12em] uppercase">Vaqt</a>
+            <a href="#fazilatlar" class="nav-link relative text-[11px] sm:text-xs tracking-[0.12em] uppercase">Fazilatlar</a>
+            <a href="#maktub" class="nav-link relative text-[11px] sm:text-xs tracking-[0.12em] uppercase">Xat</a>
+        </nav>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="relative z-10 w-full">
+
+        <!-- 1. HERO SECTION -->
+        <section id="bosh" class="min-h-screen flex flex-col items-center justify-center text-center px-6 pt-24 pb-16 relative">
+            <!-- Architectural Date Badge -->
+            <div class="reveal inline-flex items-center gap-3 px-4 py-1.5 rounded-full glass-panel mb-8">
+                <span class="w-1.5 h-1.5 rounded-full" style="background: var(--accent);"></span>
+                <span class="font-mono-tech text-[11px] sm:text-xs tracking-[0.3em]" style="color: var(--accent-soft);">09 &middot; 11 &middot; 2010</span>
+                <span class="w-1.5 h-1.5 rounded-full" style="background: var(--accent);"></span>
+            </div>
+
+            <!-- Monumental Editorial Title -->
+            <h1 class="reveal font-display font-light tracking-[0.04em] text-champagne leading-[0.95] text-[clamp(3.2rem,11vw,9.2rem)] mb-7 select-none">
+                MUMTOZBEGIM
+            </h1>
+
+            <!-- Poetic Hairline Subtitle -->
+            <p class="reveal font-display italic text-lg sm:text-2xl md:text-3xl font-light tracking-wide max-w-2xl leading-relaxed mb-12" style="color: var(--muted);">
+                “Nafislik, sokinlik va yorug‘likning o‘ziga xos uyg‘unligi.”
+            </p>
+
+            <!-- Hero CTAs -->
+            <div class="reveal flex flex-wrap items-center justify-center gap-4">
+                <a href="#vaqt" class="interactive rounded-full px-7 py-3 text-xs tracking-[0.2em] uppercase font-medium transition-all duration-300" style="background: var(--accent); color: #070709;">
+                    Ko‘rgazmani ko‘rish
+                </a>
+                <button id="hero-open-letter" class="interactive rounded-full px-7 py-3 text-xs tracking-[0.2em] uppercase font-light glass-panel hover:border-white/30 transition-all duration-300" style="color: var(--text);">
+                    Maktubni ochish
+                </button>
+            </div>
+
+            <!-- Minimal Scroll Cue -->
+            <a href="#vaqt" class="interactive absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-60 hover:opacity-100 transition-opacity">
+                <span class="font-mono-tech text-[10px] tracking-[0.28em] uppercase" style="color: var(--muted);">Pastga</span>
+                <div class="w-[1px] h-10 bg-gradient-to-b from-current to-transparent" style="color: var(--accent);"></div>
+            </a>
+        </section>
+
+        <!-- 2. LIVE PRECISION TIME TELEMETRY -->
+        <section id="vaqt" class="py-24 sm:py-36 px-5 sm:px-8 max-w-6xl mx-auto">
+            <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 pb-8 border-b" style="border-color: var(--hairline);">
+                <div>
+                    <span class="font-mono-tech text-[11px] tracking-[0.28em] uppercase block mb-3" style="color: var(--accent);">01 / Vaqt Telemetriyasi</span>
+                    <h2 class="font-display text-4xl sm:text-6xl font-light text-white tracking-tight">
+                        Vaqtning go‘zalligi
+                    </h2>
+                </div>
+                <p class="text-sm font-light max-w-sm leading-relaxed" style="color: var(--muted);">
+                    2010-yil 9-noyabrdan buyon dunyoni yanada yorug‘roq va ma’noliroq qilayotgan har bir soniya.
+                </p>
+            </div>
+
+            <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Precision Counter Matrix -->
+                <div class="lg:col-span-8 glass-panel rounded-3xl p-6 sm:p-10 flex flex-col justify-between">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-6 sm:gap-8">
+                        <div>
+                            <div class="font-mono-tech text-[10px] uppercase tracking-[0.22em] mb-2" style="color: var(--muted);">Yil</div>
+                            <div id="t-years" class="font-display text-5xl sm:text-6xl font-light text-champagne leading-none">00</div>
+                        </div>
+                        <div>
+                            <div class="font-mono-tech text-[10px] uppercase tracking-[0.22em] mb-2" style="color: var(--muted);">Oy</div>
+                            <div id="t-months" class="font-display text-5xl sm:text-6xl font-light text-champagne leading-none">00</div>
+                        </div>
+                        <div>
+                            <div class="font-mono-tech text-[10px] uppercase tracking-[0.22em] mb-2" style="color: var(--muted);">Kun</div>
+                            <div id="t-days" class="font-display text-5xl sm:text-6xl font-light text-champagne leading-none">00</div>
+                        </div>
+                        <div>
+                            <div class="font-mono-tech text-[10px] uppercase tracking-[0.22em] mb-2" style="color: var(--muted);">Soat</div>
+                            <div id="t-hours" class="font-mono-tech text-3xl sm:text-4xl font-light text-white/90">00</div>
+                        </div>
+                        <div>
+                            <div class="font-mono-tech text-[10px] uppercase tracking-[0.22em] mb-2" style="color: var(--muted);">Daqiqa</div>
+                            <div id="t-minutes" class="font-mono-tech text-3xl sm:text-4xl font-light text-white/90">00</div>
+                        </div>
+                        <div>
+                            <div class="font-mono-tech text-[10px] uppercase tracking-[0.22em] mb-2" style="color: var(--muted);">Soniya</div>
+                            <div id="t-seconds" class="font-mono-tech text-3xl sm:text-4xl font-light" style="color: var(--accent);">00</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 pt-6 border-t flex flex-wrap items-center justify-between gap-4" style="border-color: var(--hairline);">
+                        <span class="font-mono-tech text-[11px] tracking-[0.18em] uppercase" style="color: var(--muted);">Boshlanish nuqtasi: 09.11.2010 &middot; 00:00:00</span>
+                        <span class="font-mono-tech text-[11px] flex items-center gap-2" style="color: var(--accent-soft);">
+                            <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background: var(--accent);"></span>
+                            Jonli hisob
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Next Birthday Progress Ring Card -->
+                <div class="lg:col-span-4 glass-panel rounded-3xl p-7 sm:p-8 flex flex-col items-center justify-center text-center">
+                    <div class="relative w-44 h-44 mb-5">
+                        <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="2" />
+                            <circle id="birthday-ring" cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"
+                                stroke-dasharray="326.72" stroke-dashoffset="326.72" style="transition: stroke-dashoffset 1s ease;" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="ring-percent" class="font-mono-tech text-2xl font-light text-white">0%</span>
+                            <span class="font-mono-tech text-[9px] tracking-[0.2em] uppercase mt-1" style="color: var(--muted);">Yillik davr</span>
+                        </div>
+                    </div>
+                    <h3 class="font-display text-2xl font-light text-white">Keyingi tug‘ilgan kungacha</h3>
+                    <p id="next-bday-countdown" class="font-mono-tech text-xs mt-2 tracking-wider" style="color: var(--accent-soft);">
+                        -- kun qoldi
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. BENTO GRID: ATTRIBUTES / PHILOSOPHY -->
+        <section id="fazilatlar" class="py-24 sm:py-36 px-5 sm:px-8 max-w-6xl mx-auto">
+            <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 pb-8 border-b" style="border-color: var(--hairline);">
+                <div>
+                    <span class="font-mono-tech text-[11px] tracking-[0.28em] uppercase block mb-3" style="color: var(--accent);">02 / Badiiy Qirralar</span>
+                    <h2 class="font-display text-4xl sm:text-6xl font-light text-white tracking-tight">
+                        To‘rt nafis qirra
+                    </h2>
+                </div>
+                <p class="text-sm font-light max-w-sm leading-relaxed" style="color: var(--muted);">
+                    Har bir kartochka ustiga bosing — uning ortidagi qisqa falsafiy satrlar va grafik tasvirni ko‘rasiz.
+                </p>
+            </div>
+
+            <!-- Asymmetrical Museum Bento Grid -->
+            <div class="reveal grid grid-cols-1 md:grid-cols-12 gap-5">
+                <!-- Card 1: Large -->
+                <button type="button" data-attr="sokinlik" class="interactive spotlight-card attr-trigger md:col-span-7 rounded-3xl p-8 sm:p-10 text-left flex flex-col justify-between min-h-[260px]">
+                    <div class="flex items-start justify-between">
+                        <span class="font-mono-tech text-[11px] tracking-[0.22em]" style="color: var(--accent);">I &mdash; SOKINLIK</span>
+                        <svg class="w-8 h-8 opacity-60" viewBox="0 0 36 36" fill="none" stroke="var(--accent)" stroke-width="1">
+                            <circle cx="18" cy="18" r="14" stroke-dasharray="2 3" />
+                            <circle cx="18" cy="18" r="7" />
+                        </svg>
+                    </div>
+                    <div class="mt-10">
+                        <h3 class="font-display text-4xl sm:text-5xl font-light text-white mb-2">Sokinlik</h3>
+                        <p class="text-sm font-light max-w-md" style="color: var(--muted);">
+                            Shovqinli dunyoda o‘z vazminligi va qalb xotirjamligini saqlay olish san’ati.
+                        </p>
+                    </div>
+                </button>
+
+                <!-- Card 2: Compact -->
+                <button type="button" data-attr="samimiyat" class="interactive spotlight-card attr-trigger md:col-span-5 rounded-3xl p-8 sm:p-10 text-left flex flex-col justify-between min-h-[260px]">
+                    <div class="flex items-start justify-between">
+                        <span class="font-mono-tech text-[11px] tracking-[0.22em]" style="color: var(--accent);">II &mdash; SAMIMIYAT</span>
+                        <svg class="w-8 h-8 opacity-60" viewBox="0 0 36 36" fill="none" stroke="var(--accent)" stroke-width="1">
+                            <path d="M18 4L32 18L18 32L4 18Z" />
+                            <circle cx="18" cy="18" r="3" />
+                        </svg>
+                    </div>
+                    <div class="mt-10">
+                        <h3 class="font-display text-4xl sm:text-5xl font-light text-white mb-2">Samimiyat</h3>
+                        <p class="text-sm font-light" style="color: var(--muted);">
+                            Hech qanday niqobsiz, sof va beg‘ubor munosabat go‘zalligi.
+                        </p>
+                    </div>
+                </button>
+
+                <!-- Card 3: Compact -->
+                <button type="button" data-attr="ziyo" class="interactive spotlight-card attr-trigger md:col-span-5 rounded-3xl p-8 sm:p-10 text-left flex flex-col justify-between min-h-[260px]">
+                    <div class="flex items-start justify-between">
+                        <span class="font-mono-tech text-[11px] tracking-[0.22em]" style="color: var(--accent);">III &mdash; ZIYO</span>
+                        <svg class="w-8 h-8 opacity-60" viewBox="0 0 36 36" fill="none" stroke="var(--accent)" stroke-width="1">
+                            <line x1="18" y1="3" x2="18" y2="33" />
+                            <line x1="3" y1="18" x2="33" y2="18" />
+                            <line x1="7" y1="7" x2="29" y2="29" opacity="0.5" />
+                            <line x1="29" y1="7" x2="7" y2="29" opacity="0.5" />
+                        </svg>
+                    </div>
+                    <div class="mt-10">
+                        <h3 class="font-display text-4xl sm:text-5xl font-light text-white mb-2">Ziyo</h3>
+                        <p class="text-sm font-light" style="color: var(--muted);">
+                            Atrofdagilarga so‘zsiz ham iliqlik va umid ulashadigan ichki nur.
+                        </p>
+                    </div>
+                </button>
+
+                <!-- Card 4: Large -->
+                <button type="button" data-attr="nafosat" class="interactive spotlight-card attr-trigger md:col-span-7 rounded-3xl p-8 sm:p-10 text-left flex flex-col justify-between min-h-[260px]">
+                    <div class="flex items-start justify-between">
+                        <span class="font-mono-tech text-[11px] tracking-[0.22em]" style="color: var(--accent);">IV &mdash; NAFOSAT</span>
+                        <svg class="w-8 h-8 opacity-60" viewBox="0 0 36 36" fill="none" stroke="var(--accent)" stroke-width="1">
+                            <path d="M6 26C12 10 24 10 30 26" />
+                            <path d="M10 28C14 16 22 16 26 28" opacity="0.6" />
+                        </svg>
+                    </div>
+                    <div class="mt-10">
+                        <h3 class="font-display text-4xl sm:text-5xl font-light text-white mb-2">Nafosat</h3>
+                        <p class="text-sm font-light max-w-md" style="color: var(--muted);">
+                            Har bir so‘z, qarash va harakatdagi nozik did hamda madaniyat.
+                        </p>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. SEALED DIGITAL LETTER ("MAKTUB") -->
+        <section id="maktub" class="py-24 sm:py-36 px-5 sm:px-8 max-w-4xl mx-auto text-center">
+            <div class="reveal glass-panel rounded-[2.5rem] p-10 sm:p-20 relative overflow-hidden">
+                <!-- Minimal Corner Hairlines -->
+                <div class="absolute top-6 left-6 w-5 h-5 border-t border-l" style="border-color: var(--accent); opacity: 0.4;"></div>
+                <div class="absolute top-6 right-6 w-5 h-5 border-t border-r" style="border-color: var(--accent); opacity: 0.4;"></div>
+                <div class="absolute bottom-6 left-6 w-5 h-5 border-b border-l" style="border-color: var(--accent); opacity: 0.4;"></div>
+                <div class="absolute bottom-6 right-6 w-5 h-5 border-b border-r" style="border-color: var(--accent); opacity: 0.4;"></div>
+
+                <span class="font-mono-tech text-[11px] tracking-[0.3em] uppercase block mb-4" style="color: var(--accent);">03 / Muhrlangan Xat</span>
+                <h2 class="font-display text-4xl sm:text-6xl font-light text-white mb-5">
+                    Raqamli maktub
+                </h2>
+                <p class="text-sm sm:text-base font-light max-w-md mx-auto leading-relaxed mb-12" style="color: var(--muted);">
+                    Ortiqcha bezak va balandparvoz so‘zlarsiz — faqat samimiyat va hurmat bilan yozilgan bir nechta satr.
+                </p>
+
+                <!-- Wax Seal Interactive Button -->
+                <button id="unseal-btn" class="interactive wax-seal-btn w-24 h-24 sm:w-28 sm:h-28 rounded-full mx-auto flex flex-col items-center justify-center border transition-transform duration-500 hover:scale-105" style="border-color: var(--accent); background: radial-gradient(circle at 30% 30%, rgba(var(--accent-rgb), 0.35), rgba(var(--accent-rgb), 0.08));">
+                    <span class="font-display italic text-2xl sm:text-3xl text-white">M</span>
+                    <span class="font-mono-tech text-[8px] tracking-[0.22em] uppercase mt-1" style="color: var(--accent-soft);">Ochish</span>
+                </button>
+                <p class="font-mono-tech text-[10px] tracking-[0.22em] uppercase mt-6 opacity-60" style="color: var(--muted);">
+                    Muhrni ochish uchun bosing
+                </p>
+            </div>
+        </section>
+
+        <!-- 6. REFINED EDITORIAL FOOTER -->
+        <footer class="py-16 px-6 text-center border-t" style="border-color: var(--hairline);">
+            <p class="font-display italic text-xl sm:text-2xl text-white/85 mb-3">
+                Mumtozbegim
+            </p>
+            <p class="font-mono-tech text-[11px] tracking-[0.25em] uppercase" style="color: var(--muted);">
+                09.11.2010 &mdash; Doimo yorug‘lik va quvonch hamroh bo‘lsin
+            </p>
+        </footer>
+    </main>
+
+    <!-- 5. FLOATING AMBIENT CONTROL PILL ("MUHIT") -->
+    <div class="fixed bottom-5 right-5 z-40 glass-panel rounded-full px-3 py-2 flex items-center gap-2 shadow-2xl">
+        <!-- Theme Dots -->
+        <button data-set-theme="gold" title="Obsidian Gold" class="interactive theme-dot w-5 h-5 rounded-full border-2 border-white/80 transition-transform hover:scale-110" style="background: #D4AF6A;"></button>
+        <button data-set-theme="emerald" title="Emerald Silk" class="interactive theme-dot w-5 h-5 rounded-full border border-white/20 transition-transform hover:scale-110" style="background: #6BBF9B;"></button>
+        <button data-set-theme="pearl" title="Midnight Pearl" class="interactive theme-dot w-5 h-5 rounded-full border border-white/20 transition-transform hover:scale-110" style="background: #C7D4EC;"></button>
+
+        <div class="w-[1px] h-4 bg-white/15 mx-1"></div>
+
+        <!-- Stardust Intensity Toggle -->
+        <button id="toggle-stars" title="Yorug‘lik darajasi" class="interactive font-mono-tech text-[10px] tracking-wider uppercase px-2 py-1 rounded-full text-white/75 hover:text-white transition-colors">
+            Nur: <span id="star-state" style="color: var(--accent);">O‘rta</span>
+        </button>
+
+        <div class="w-[1px] h-4 bg-white/15"></div>
+
+        <!-- Ambient Sound Toggle -->
+        <button id="toggle-sound" title="Sokin tovush" class="interactive flex items-center gap-1.5 font-mono-tech text-[10px] tracking-wider uppercase px-2 py-1 rounded-full text-white/75 hover:text-white transition-colors">
+            <svg id="sound-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+            </svg>
+            <span id="sound-state" class="hidden sm:inline">Ovozsiz</span>
+        </button>
+    </div>
+
+    <!-- ATTRIBUTE INSPECTION MODAL -->
+    <div id="attr-modal" class="overlay-backdrop fixed inset-0 z-50 bg-black/80 backdrop-blur-lg flex items-center justify-center p-5">
+        <div class="modal-surface glass-panel rounded-3xl max-w-lg w-full p-8 sm:p-11 relative" style="background: var(--surface-solid); border-color: rgba(var(--accent-rgb), 0.3);">
+            <button id="close-attr-modal" aria-label="Yopish" class="interactive absolute top-6 right-6 w-9 h-9 rounded-full border border-white/10 flex items-center justify-center text-white/60 hover:text-white hover:border-white/30 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <span id="attr-num" class="font-mono-tech text-[11px] tracking-[0.28em] uppercase" style="color: var(--accent);"></span>
+            <h3 id="attr-title" class="font-display text-4xl sm:text-5xl font-light text-white mt-2 mb-5"></h3>
+            <div class="w-12 h-[1px] mb-6" style="background: var(--accent);"></div>
+            <p id="attr-body" class="text-sm sm:text-base font-light leading-relaxed" style="color: var(--text);"></p>
+        </div>
+    </div>
+
+    <!-- SEALED LETTER MODAL -->
+    <div id="letter-modal" class="overlay-backdrop fixed inset-0 z-50 bg-black/85 backdrop-blur-xl flex items-center justify-center p-5">
+        <div class="modal-surface glass-panel rounded-3xl max-w-xl w-full p-8 sm:p-14 relative" style="background: var(--surface-solid); border-color: rgba(var(--accent-rgb), 0.32);">
+            <button id="close-letter-modal" aria-label="Yopish" class="interactive absolute top-6 right-6 w-9 h-9 rounded-full border border-white/10 flex items-center justify-center text-white/60 hover:text-white hover:border-white/30 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            <span class="font-mono-tech text-[10px] tracking-[0.3em] uppercase block mb-2" style="color: var(--accent);">09.11.2010 &middot; Maxsus</span>
+            <h3 class="font-display italic text-3xl sm:text-4xl font-light text-white mb-6">
+                Hurmatli Mumtozbegim,
+            </h3>
+            <div class="w-full h-[1px] mb-7 bg-white/10"></div>
+
+            <div id="letter-content" class="space-y-4 text-sm sm:text-base font-light leading-[1.85]" style="color: var(--text);">
+                <p>
+                    Bu kichik raqamli sahifa shovqin-suron va ortiqcha maqtovlar uchun emas. Shunchaki, sizning borligingiz, samimiyatingiz va atrofga taratadigan sokin yorug‘ligingizni munosib tarzda qadrlash uchun yaratildi.
+                </p>
+                <p>
+                    Hayot yo‘lingizda doimo o‘zingizga yarashadigan xotirjamlik, yuksak maqsadlar va samimiy insonlar hamroh bo‘lsin. Qalbingizdagi ezgu orzularning har biri o‘z vaqtida va chiroyli tarzda ro‘yobga chiqishiga tilakdoshman.
+                </p>
+                <p class="pt-4 font-display italic text-lg sm:text-xl" style="color: var(--accent-soft);">
+                    Doimo shunday nafis va yorqin bo‘lib qoling.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. PRELOADER
+        (function initPreloader() {
+            const preloader = document.getElementById('preloader');
+            const bar = document.getElementById('preloader-bar');
+            const percentEl = document.getElementById('preloader-percent');
+            let progress = 0;
+
+            const timer = setInterval(() => {
+                progress += Math.floor(Math.random() * 14) + 6;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(timer);
+                    bar.style.width = '100%';
+                    percentEl.textContent = '100%';
+                    setTimeout(() => {
+                        preloader.classList.add('hidden-loader');
+                    }, 320);
+                } else {
+                    bar.style.width = progress + '%';
+                    percentEl.textContent = progress + '%';
+                }
+            }, 65);
+        })();
+
+        // 2. CUSTOM MAGNETIC CURSOR
+        (function initCursor() {
+            const dot = document.getElementById('cursor-dot');
+            const ring = document.getElementById('cursor-ring');
+            if (!window.matchMedia('(pointer: fine)').matches) return;
+
+            let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+            let rx = mx, ry = my;
+
+            window.addEventListener('mousemove', (e) => {
+                mx = e.clientX;
+                my = e.clientY;
+                dot.style.left = mx + 'px';
+                dot.style.top = my + 'px';
+            });
+
+            function loopCursor() {
+                rx += (mx - rx) * 0.14;
+                ry += (my - ry) * 0.14;
+                ring.style.left = rx + 'px';
+                ring.style.top = ry + 'px';
+                requestAnimationFrame(loopCursor);
+            }
+            loopCursor();
+
+            document.querySelectorAll('a, button, .interactive').forEach((el) => {
+                el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+                el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+            });
+        })();
+
+        // 3. PRECISION LIVE TELEMETRY SINCE 09.11.2010
+        const birthDate = new Date(2010, 10, 9, 0, 0, 0);
+
+        function updateTelemetry() {
+            const now = new Date();
+            let years = now.getFullYear() - birthDate.getFullYear();
+            let months = now.getMonth() - birthDate.getMonth();
+            let days = now.getDate() - birthDate.getDate();
+
+            if (days < 0) {
+                months--;
+                const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+                days += prevMonthDays;
+            }
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            const pad = (n) => String(n).padStart(2, '0');
+            document.getElementById('t-years').textContent = pad(years);
+            document.getElementById('t-months').textContent = pad(months);
+            document.getElementById('t-days').textContent = pad(days);
+            document.getElementById('t-hours').textContent = pad(now.getHours());
+            document.getElementById('t-minutes').textContent = pad(now.getMinutes());
+            document.getElementById('t-seconds').textContent = pad(now.getSeconds());
+
+            // Next birthday progress ring
+            let lastBday = new Date(now.getFullYear(), 10, 9, 0, 0, 0);
+            let nextBday = new Date(now.getFullYear() + 1, 10, 9, 0, 0, 0);
+            if (now < lastBday) {
+                nextBday = lastBday;
+                lastBday = new Date(now.getFullYear() - 1, 10, 9, 0, 0, 0);
+            }
+
+            const totalYearMs = nextBday - lastBday;
+            const elapsedMs = now - lastBday;
+            const pct = Math.min(100, Math.max(0, (elapsedMs / totalYearMs) * 100));
+            const circumference = 2 * Math.PI * 52; // 326.72
+            document.getElementById('birthday-ring').style.strokeDashoffset = circumference * (1 - pct / 100);
+            document.getElementById('ring-percent').textContent = Math.floor(pct) + '%';
+
+            const remainingDays = Math.ceil((nextBday - now) / (1000 * 60 * 60 * 24));
+            document.getElementById('next-bday-countdown').textContent =
+                remainingDays === 0 ? 'Bugun tug‘ilgan kun!' : `${remainingDays} kun qoldi`;
+        }
+        updateTelemetry();
+        setInterval(updateTelemetry, 1000);
+
+        // 4. BENTO SPOTLIGHT MOUSE TRACKING
+        document.querySelectorAll('.spotlight-card').forEach((card) => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+                card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+            });
+        });
+
+        // 5. ATTRIBUTE INSPECTION MODAL
+        const attrData = {
+            sokinlik: {
+                num: 'I — SOKINLIK',
+                title: 'Sokinlik',
+                body: 'Haqiqiy nafislik hech qachon baland ovozda gapirmaydi. Sokinlik — bu shoshilmasdan fikrlash, vazminlik bilan qaror qabul qilish va atrofdagi shovqindan ustun tura olish san’atidir.'
+            },
+            samimiyat: {
+                num: 'II — SAMIMIYAT',
+                title: 'Samimiyat',
+                body: 'Insonni eng chiroyli qiladigan narsa — uning tabiiyligi. Sun’iylikdan yiroq, samimiy so‘z va beg‘ubor tabassum har qanday hashamatdan ustun turadi.'
+            },
+            ziyo: {
+                num: 'III — ZIYO',
+                title: 'Ziyo',
+                body: 'Ba’zi insonlar hech narsa demasdan ham atrofidagi muhitni yorug‘roq qiladi. Bu — qalbdagi ezgulik, pok niyat va ichki nurdan darakdir.'
+            },
+            nafosat: {
+                num: 'IV — NAFOSAT',
+                title: 'Nafosat',
+                body: 'Nafosat — faqat tashqi ko‘rinish emas, balki nutq, did, odob va har bir mayda detalga bo‘lgan e’tibordir. U vaqt o‘tishi bilan yanada qadrli bo‘lib boradi.'
+            }
+        };
+
+        const attrModal = document.getElementById('attr-modal');
+        document.querySelectorAll('.attr-trigger').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const info = attrData[btn.dataset.attr];
+                if (!info) return;
+                document.getElementById('attr-num').textContent = info.num;
+                document.getElementById('attr-title').textContent = info.title;
+                document.getElementById('attr-body').textContent = info.body;
+                attrModal.classList.add('open');
+            });
+        });
+        document.getElementById('close-attr-modal').addEventListener('click', () => attrModal.classList.remove('open'));
+        attrModal.addEventListener('click', (e) => { if (e.target === attrModal) attrModal.classList.remove('open'); });
+
+        // 6. SEALED LETTER MODAL
+        const letterModal = document.getElementById('letter-modal');
+        const openLetter = () => letterModal.classList.add('open');
+        const closeLetter = () => letterModal.classList.remove('open');
+
+        document.getElementById('unseal-btn').addEventListener('click', openLetter);
+        document.getElementById('hero-open-letter').addEventListener('click', openLetter);
+        document.getElementById('close-letter-modal').addEventListener('click', closeLetter);
+        letterModal.addEventListener('click', (e) => { if (e.target === letterModal) closeLetter(); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                attrModal.classList.remove('open');
+                letterModal.classList.remove('open');
+            }
+        });
+
+        // 7. THEME PALETTE SWITCHER
+        document.querySelectorAll('[data-set-theme]').forEach((dot) => {
+            dot.addEventListener('click', () => {
+                const theme = dot.dataset.setTheme;
+                document.body.setAttribute('data-theme', theme);
+                document.querySelectorAll('.theme-dot').forEach((d) => {
+                    d.classList.remove('border-2', 'border-white/80');
+                    d.classList.add('border', 'border-white/20');
+                });
+                dot.classList.remove('border', 'border-white/20');
+                dot.classList.add('border-2', 'border-white/80');
+            });
+        });
+
+        // 8. SCROLL REVEAL & ACTIVE NAV
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) entry.target.classList.add('in-view');
+            });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+        const sections = document.querySelectorAll('main section[id]');
+        const navLinks = document.querySelectorAll('.nav-link');
+        window.addEventListener('scroll', () => {
+            let current = 'bosh';
+            sections.forEach((sec) => {
+                if (window.scrollY >= sec.offsetTop - 220) current = sec.id;
+            });
+            navLinks.forEach((link) => {
+                link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+            });
+        });
+
+        // 9. INTERACTIVE CONSTELLATION CANVAS
+        const canvas = document.getElementById('constellation-canvas');
+        const ctx = canvas.getContext('2d');
+        let cw, ch, particles = [];
+        let starMode = 1; // 0: past, 1: o'rta, 2: yorqin
+        const starLabels = ['Past', 'O‘rta', 'Yorqin'];
+        let mouse = { x: -1000, y: -1000 };
+
+        function getRgbVar() {
+            return getComputedStyle(document.body).getPropertyValue('--accent-rgb').trim() || '212, 175, 106';
+        }
+
+        function resizeCanvas() {
+            cw = canvas.width = window.innerWidth;
+            ch = canvas.height = window.innerHeight;
+            initParticles();
+        }
+
+        function initParticles() {
+            const count = Math.min(85, Math.floor((cw * ch) / 16000));
+            particles = [];
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * cw,
+                    y: Math.random() * ch,
+                    vx: (Math.random() - 0.5) * 0.25,
+                    vy: (Math.random() - 0.5) * 0.25,
+                    r: Math.random() * 1.4 + 0.4,
+                    a: Math.random() * 0.5 + 0.2
+                });
+            }
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        document.getElementById('toggle-stars').addEventListener('click', () => {
+            starMode = (starMode + 1) % 3;
+            document.getElementById('star-state').textContent = starLabels[starMode];
+        });
+
+        function renderCanvas() {
+            ctx.clearRect(0, 0, cw, ch);
+            const mult = starMode === 0 ? 0.35 : starMode === 1 ? 0.85 : 1.35;
+            const rgb = getRgbVar();
+
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < 0) p.x = cw;
+                if (p.x > cw) p.x = 0;
+                if (p.y < 0) p.y = ch;
+                if (p.y > ch) p.y = 0;
+
+                // Draw star
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${rgb}, ${Math.min(1, p.a * mult)})`;
+                ctx.fill();
+
+                // Soft constellation link to mouse
+                const dxm = mouse.x - p.x;
+                const dym = mouse.y - p.y;
+                const distM = Math.sqrt(dxm * dxm + dym * dym);
+                if (distM < 150) {
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(mouse.x, mouse.y);
+                    ctx.strokeStyle = `rgba(${rgb}, ${(1 - distM / 150) * 0.22 * mult})`;
+                    ctx.lineWidth = 0.6;
+                    ctx.stroke();
+                }
+            }
+            requestAnimationFrame(renderCanvas);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = () => {
+            resizeCanvas();
+            renderCanvas();
+        };
+
+        // 10. WEB AUDIO API AMBIENT PAD (NO EXTERNAL MP3)
+        let audioCtx = null, isPlaying = false, gainNode = null, oscs = [];
+        document.getElementById('toggle-sound').addEventListener('click', () => {
+            const label = document.getElementById('sound-state');
+            if (!isPlaying) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                gainNode = audioCtx.createGain();
+                gainNode.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.035, audioCtx.currentTime + 1.5);
+                gainNode.connect(audioCtx.destination);
+
+                // Warm ethereal chord (Cmaj9 soft sine harmonics)
+                const freqs = [130.81, 196.00, 246.94, 293.66];
+                oscs = freqs.map((f) => {
+                    const o = audioCtx.createOscillator();
+                    o.type = 'sine';
+                    o.frequency.value = f;
+                    o.connect(gainNode);
+                    o.start();
+                    return o;
+                });
+                isPlaying = true;
+                label.textContent = 'Yoniq';
+                label.style.color = 'var(--accent)';
+            } else {
+                if (gainNode && audioCtx) {
+                    gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.6);
+                    setTimeout(() => {
+                        oscs.forEach((o) => { try { o.stop(); } catch (e) {} });
+                        audioCtx.close();
+                    }, 650);
+                }
+                isPlaying = false;
+                label.textContent = 'Ovozsiz';
+                label.style.color = '';
+            }
+        });
+    </script>
+</body>
+</html>
